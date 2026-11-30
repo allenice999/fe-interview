@@ -9,7 +9,7 @@ export default defineConfig({
     // https://vitepress.dev/reference/default-theme-config
     nav: [
       { text: "首页", link: "/" },
-      { text: "性能优化", link: "/performance" },
+      { text: "性能优化", link: "/performance/预加载" },
       { text: "Vue/React框架", link: "/frameworks" },
       { text: "打包构建", link: "/build" },
       { text: "AI相关", link: "/ai" },
@@ -52,6 +52,17 @@ export default defineConfig({
             link: "/notes",
             items: [
               { text: "1. nginx配置https", link: "/notes/nginx配置https" },
+            ],
+          },
+        ],
+      },
+      "/performance/": {
+        items: [
+          {
+            text: "性能",
+            link: "/performance",
+            items: [
+              { text: "1. 预加载", link: "/performance/预加载" },
             ],
           },
         ],
