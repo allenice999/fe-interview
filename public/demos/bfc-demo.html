@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BFC 布局对比实验</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182133;
+      --muted: #5f697b;
+      --paper: #f4f1e9;
+      --surface: #fffdf9;
+      --line: #dedbd2;
+      --navy: #17233e;
+      --blue: #345cc9;
+      --blue-soft: #eef2ff;
+      --red: #cf493f;
+      --red-soft: #fff0ed;
+      --green: #147550;
+      --green-soft: #e7f7ef;
+      --amber: #eeb33f;
+      --amber-soft: #fff7dc;
+      --shadow: 0 24px 70px rgba(33, 42, 61, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      background: var(--paper);
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(26, 33, 48, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26, 33, 48, 0.035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 32px 32px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+    }
+
+    code {
+      font-family: "Cascadia Code", Consolas, monospace;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 54px 24px 70px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 82% 15%, rgba(77, 125, 255, 0.32), transparent 22rem),
+        linear-gradient(135deg, #121c32, #1d2c4c);
+    }
+
+    .hero::after {
+      position: absolute;
+      right: -1.5rem;
+      bottom: -6rem;
+      color: rgba(255, 255, 255, 0.035);
+      content: "BFC";
+      font-size: clamp(150px, 24vw, 340px);
+      font-weight: 900;
+      letter-spacing: -0.1em;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .hero-inner,
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+      gap: 54px;
+      align-items: end;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 16px;
+      color: #aecbff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 24px;
+      height: 2px;
+      background: currentColor;
+      content: "";
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(34px, 5.4vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -0.055em;
+      text-wrap: balance;
+    }
+
+    .hero-copy > p:last-of-type {
+      max-width: 650px;
+      margin: 20px 0 0;
+      color: #cbd5e7;
+      font-size: 17px;
+    }
+
+    .formula {
+      position: relative;
+      padding: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      background: rgba(8, 17, 35, 0.56);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(12px);
+    }
+
+    .formula-caption {
+      display: block;
+      margin-bottom: 14px;
+      color: #98abc9;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    .formula-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .formula-base {
+      color: #ffb4ac;
+      font-size: 15px;
+      font-weight: 750;
+    }
+
+    .formula-code {
+      padding: 9px 12px;
+      border: 1px solid rgba(118, 232, 185, 0.32);
+      border-radius: 9px;
+      color: #9ce9c7;
+      background: rgba(20, 117, 80, 0.26);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .formula-note {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      margin: 14px 0 0;
+      color: #d3dbea;
+      font-size: 13px;
+    }
+
+    .formula-note::before {
+      color: #9ce9c7;
+      content: "✓";
+      font-weight: 900;
+    }
+
+    .hero-results {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 30px;
+    }
+
+    .hero-results span {
+      padding: 7px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 999px;
+      color: #e5eaf4;
+      background: rgba(255, 255, 255, 0.055);
+      font-size: 13px;
+    }
+
+    main {
+      padding: 38px 20px 76px;
+    }
+
+    .scenario {
+      margin-bottom: 24px;
+      padding: clamp(18px, 3.2vw, 34px);
+      border: 1px solid rgba(64, 55, 42, 0.12);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .scenario-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+
+    .scenario-index {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--navy);
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .scenario h2 {
+      margin: 0 0 3px;
+      font-size: clamp(20px, 2.6vw, 27px);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+
+    .scenario-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .lab {
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #faf8f3;
+    }
+
+    .lab-bfc {
+      border-color: #b8ddcd;
+      background: #f5fbf8;
+    }
+
+    .lab-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .mode::before {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 4px var(--red-soft);
+      content: "";
+    }
+
+    .lab-bfc .mode::before {
+      background: var(--green);
+      box-shadow: 0 0 0 4px var(--green-soft);
+    }
+
+    .state {
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #9d352d;
+      background: var(--red-soft);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .lab-bfc .state {
+      color: #0a6847;
+      background: var(--green-soft);
+    }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      border: 1px dashed #bbb8af;
+      border-radius: 12px;
+      background:
+        linear-gradient(rgba(64, 69, 81, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(64, 69, 81, 0.05) 1px, transparent 1px),
+        #fff;
+      background-size: 18px 18px;
+    }
+
+    .target {
+      background: var(--red-soft);
+      box-shadow: inset 0 0 0 2px var(--red);
+    }
+
+    .lab-bfc .target {
+      background: var(--green-soft);
+      box-shadow: inset 0 0 0 2px var(--green);
+    }
+
+    .transform {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      color: var(--green);
+      text-align: center;
+    }
+
+    .transform::before,
+    .transform::after {
+      width: 1px;
+      height: 42px;
+      background: linear-gradient(transparent, #a6d5c1);
+      content: "";
+    }
+
+    .transform::after {
+      background: linear-gradient(#a6d5c1, transparent);
+    }
+
+    .transform-plus {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid #a6d5c1;
+      border-radius: 50%;
+      background: #fff;
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .transform code {
+      padding: 5px 7px;
+      border-radius: 7px;
+      background: var(--green-soft);
+      font-size: 10px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .transform small {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .readout {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #79352f;
+      background: var(--red-soft);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .lab-bfc .readout {
+      color: #075e40;
+      background: var(--green-soft);
+    }
+
+    .readout strong {
+      color: inherit;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 17px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .verdict {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      margin: 13px 0 0;
+      color: #743933;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .verdict::before {
+      display: grid;
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--red);
+      content: "×";
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .lab-bfc .verdict {
+      color: #0a6043;
+    }
+
+    .lab-bfc .verdict::before {
+      background: var(--green);
+      content: "✓";
+      font-size: 11px;
+    }
+
+    .contain-stage {
+      min-height: 202px;
+      padding: 18px;
+    }
+
+    .contain-target {
+      position: relative;
+      min-height: 6px;
+      border-radius: 9px;
+    }
+
+    .lab-bfc .contain-target {
+      display: flow-root;
+    }
+
+    .float-child {
+      float: left;
+      width: 118px;
+      height: 92px;
+      margin: 13px;
+      padding: 13px;
+      border-radius: 9px;
+      color: #fff;
+      background: var(--red);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .lab-bfc .float-child {
+      background: var(--green);
+    }
+
+    .parent-end {
+      position: absolute;
+      top: 6px;
+      left: 18px;
+      right: 18px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--red);
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .parent-end::after {
+      flex: 1;
+      border-top: 2px dashed currentColor;
+      content: "";
+    }
+
+    .lab-bfc .parent-end {
+      color: var(--green);
+    }
+
+    .overflow-cue {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      max-width: 130px;
+      padding: 6px 8px;
+      border: 1px solid #efc2bb;
+      border-radius: 7px;
+      color: #963b32;
+      background: rgba(255, 255, 255, 0.94);
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .lab-bfc .overflow-cue {
+      display: none;
+    }
+
+    .contained-cue {
+      position: absolute;
+      right: 9px;
+      bottom: 9px;
+      display: none;
+      padding: 5px 8px;
+      border-radius: 7px;
+      color: #0b6948;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .lab-bfc .contained-cue {
+      display: block;
+    }
+
+    .margin-stage {
+      min-height: 178px;
+      padding: 16px;
+    }
+
+    .margin-band {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 0;
+      height: 32px;
+      border: 1px solid #e4b04b;
+      border-bottom: 0;
+      border-radius: 8px 8px 0 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--amber-soft),
+        var(--amber-soft) 6px,
+        #ffefb6 6px,
+        #ffefb6 12px
+      );
+    }
+
+    .margin-band-label {
+      position: absolute;
+      top: 5px;
+      left: 10px;
+      z-index: 3;
+      color: #815710;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .margin-parent {
+      position: relative;
+      z-index: 1;
+      border-radius: 9px;
+    }
+
+    .lab-bfc .margin-parent {
+      display: flow-root;
+    }
+
+    .margin-child {
+      margin-top: 32px;
+      padding: 16px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .margin-child strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 15px;
+    }
+
+    .avoid-stage {
+      min-height: 166px;
+      padding: 16px;
+    }
+
+    .layout-float {
+      float: left;
+      width: 108px;
+      height: 108px;
+      margin-right: 10px;
+      border-radius: 9px;
+      background: var(--amber);
+    }
+
+    .layout-float::after {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      color: #68470a;
+      content: "FLOAT";
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .layout-content {
+      padding: 14px;
+      border-radius: 8px;
+      color: #fff;
+      background: rgba(52, 92, 201, 0.72);
+      font-size: 12px;
+      font-weight: 750;
+      line-height: 1.5;
+    }
+
+    .lab-bfc .layout-content {
+      display: flow-root;
+      border: 1px solid rgba(20, 117, 80, 0.48);
+      color: #096244;
+      background: var(--green-soft);
+    }
+
+    .collision {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 3;
+      display: grid;
+      width: 108px;
+      height: 108px;
+      place-items: end center;
+      padding-bottom: 7px;
+      border: 2px solid var(--red);
+      border-radius: 9px;
+      color: #fff;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(207, 73, 63, 0.22),
+        rgba(207, 73, 63, 0.22) 7px,
+        rgba(255, 255, 255, 0.16) 7px,
+        rgba(255, 255, 255, 0.16) 14px
+      );
+      font-size: 10px;
+      font-weight: 900;
+      text-align: center;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .lab-bfc .collision {
+      display: none;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      padding: 22px 24px;
+      border: 1px solid #cbd7f8;
+      border-radius: 18px;
+      color: #253e77;
+      background: linear-gradient(135deg, #eaf0ff, #f8faff);
+    }
+
+    .summary-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 900;
+    }
+
+    .summary strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .summary p {
+      margin: 0;
+    }
+
+    .summary code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #163d9a;
+      background: #dce6ff;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        padding: 38px 18px 48px;
+      }
+
+      .hero-layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+
+      .formula {
+        max-width: 520px;
+      }
+
+      main {
+        padding: 24px 10px 48px;
+      }
+
+      .comparison {
+        grid-template-columns: 1fr;
+      }
+
+      .transform {
+        flex-direction: row;
+        min-height: 58px;
+      }
+
+      .transform::before,
+      .transform::after {
+        width: 36px;
+        height: 1px;
+      }
+
+      .transform::before {
+        background: linear-gradient(90deg, transparent, #a6d5c1);
+      }
+
+      .transform::after {
+        background: linear-gradient(90deg, #a6d5c1, transparent);
+      }
+    }
+
+    @media (max-width: 520px) {
+      h1 {
+        font-size: 30px;
+        letter-spacing: -0.045em;
+      }
+
+      .scenario {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .scenario-head {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .scenario-index {
+        width: 34px;
+        height: 34px;
+      }
+
+      .formula-row {
+        grid-template-columns: 1fr;
+      }
+
+      .formula-code {
+        justify-self: start;
+      }
+
+      .lab {
+        padding: 12px;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .scenario {
+        transition: box-shadow 180ms ease;
+      }
+
+      .scenario:focus-within {
+        box-shadow: 0 24px 70px rgba(33, 42, 61, 0.16);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow">CSS Layout Lab</p>
+          <h1>同一个盒子，<br>加上 BFC 后结果完全不同</h1>
+          <p>
+            左右两边的 HTML、尺寸和颜色规则都相同。右侧只增加
+            <code>display: flow-root</code>，所以看到的差异都来自 BFC。
+          </p>
+          <div class="hero-results" aria-label="三项对比结果">
+            <span>父盒重新包住浮动</span>
+            <span>内部外边距不再逃逸</span>
+            <span>内容盒主动避开浮动</span>
+          </div>
+        </div>
+
+        <aside class="formula" aria-label="唯一差异">
+          <span class="formula-caption">ONLY ONE CHANGE</span>
+          <div class="formula-row">
+            <span class="formula-base">普通块盒</span>
+            <code class="formula-code">display: flow-root</code>
+          </div>
+          <p class="formula-note">右侧元素建立独立的块级格式化上下文</p>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="scenario" data-demo="contain" aria-labelledby="contain-title">
+      <div class="scenario-head">
+        <span class="scenario-index">01</span>
+        <div>
+          <h2 id="contain-title">浮动子元素，父盒到底有多高？</h2>
+          <p>浮动元素脱离普通文档流。观察红色父元素边界是否包住它。</p>
+        </div>
+      </div>
+
+      <div class="comparison">
+        <article class="lab" data-side="normal">
+          <div class="lab-head">
+            <span class="mode">普通块盒</span>
+            <span class="state">高度塌陷</span>
+          </div>
+          <div class="stage contain-stage">
+            <div class="parent-end">父元素在这里结束</div>
+            <div class="target contain-target" data-parent>
+              <div class="float-child">浮动子元素 · 92px 高</div>
+            </div>
+            <span class="overflow-cue">浮动内容已经超出父元素边界</span>
+            <span class="contained-cue">✓ 浮动内容被完整包住</span>
+          </div>
+          <div class="readout">
+            <span>父元素实际高度</span>
+            <strong data-readout="contain-normal">-- px</strong>
+          </div>
+          <p class="verdict">父盒只剩一条边，下面的浮动内容全部露在外面。</p>
+        </article>
+
+        <div class="transform" aria-label="右侧增加 display flow-root">
+          <span class="transform-plus">+</span>
+          <code>display:<br>flow-root</code>
+          <small>唯一改动</small>
+        </div>
+
+        <article class="lab lab-bfc" data-side="bfc">
+          <div class="lab-head">
+            <span class="mode">BFC 块盒</span>
+            <span class="state">自动包含</span>
+          </div>
+          <div class="stage contain-stage">
+            <div class="parent-end">父元素在这里结束</div>
+            <div class="target contain-target" data-parent>
+              <div class="float-child">浮动子元素 · 92px 高</div>
+            </div>
+            <span class="overflow-cue">浮动内容已经超出父元素边界</span>
+            <span class="contained-cue">✓ 浮动内容被完整包住</span>
+          </div>
+          <div class="readout">
+            <span>父元素实际高度</span>
+            <strong data-readout="contain-bfc">-- px</strong>
+          </div>
+          <p class="verdict">同一个浮动子元素，现在被父元素完整包住。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="scenario" data-demo="margin" aria-labelledby="margin-title">
+      <div class="scenario-head">
+        <span class="scenario-index">02</span>
+        <div>
+          <h2 id="margin-title">子元素的 margin-top，跑到父元素外面了吗？</h2>
+          <p>黄色斜线区代表 32px 外边距。比较它是否被父元素背景包住。</p>
+        </div>
+      </div>
+
+      <div class="comparison">
+        <article class="lab" data-side="normal">
+          <div class="lab-head">
+            <span class="mode">普通块盒</span>
+            <span class="state">margin 逃逸</span>
+          </div>
+          <div class="stage margin-stage">
+            <div class="margin-band">
+              <span class="margin-band-label">32px margin-top</span>
+            </div>
+            <div class="target margin-parent" data-parent>
+              <div class="margin-child" data-child>
+                <strong>蓝色子元素</strong>
+                自身带有 margin-top: 32px
+              </div>
+            </div>
+          </div>
+          <div class="readout">
+            <span>子元素距父顶部</span>
+            <strong data-readout="margin-normal">-- px</strong>
+          </div>
+          <p class="verdict">子元素贴住父元素顶部，32px 间距发生在父元素之外。</p>
+        </article>
+
+        <div class="transform" aria-label="右侧增加 display flow-root">
+          <span class="transform-plus">+</span>
+          <code>display:<br>flow-root</code>
+          <small>唯一改动</small>
+        </div>
+
+        <article class="lab lab-bfc" data-side="bfc">
+          <div class="lab-head">
+            <span class="mode">BFC 块盒</span>
+            <span class="state">margin 留在内部</span>
+          </div>
+          <div class="stage margin-stage">
+            <div class="margin-band">
+              <span class="margin-band-label">32px margin-top</span>
+            </div>
+            <div class="target margin-parent" data-parent>
+              <div class="margin-child" data-child>
+                <strong>蓝色子元素</strong>
+                自身带有 margin-top: 32px
+              </div>
+            </div>
+          </div>
+          <div class="readout">
+            <span>子元素距父顶部</span>
+            <strong data-readout="margin-bfc">-- px</strong>
+          </div>
+          <p class="verdict">绿色父元素从黄色区域顶部开始，完整包住这段外边距。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="scenario" data-demo="avoid" aria-labelledby="avoid-title">
+      <div class="scenario-head">
+        <span class="scenario-index">03</span>
+        <div>
+          <h2 id="avoid-title">内容盒会直接撞上浮动元素吗？</h2>
+          <p>橙色方块向左浮动。观察蓝色普通内容盒和绿色 BFC 内容盒的起点。</p>
+        </div>
+      </div>
+
+      <div class="comparison">
+        <article class="lab" data-side="normal">
+          <div class="lab-head">
+            <span class="mode">普通块盒</span>
+            <span class="state">区域重叠</span>
+          </div>
+          <div class="stage avoid-stage">
+            <div class="layout-float" data-float></div>
+            <div class="layout-content" data-content>
+              内容盒与左侧浮动元素会怎样排列？
+            </div>
+            <div class="collision" aria-hidden="true">红色斜纹 = 重叠区域</div>
+          </div>
+          <div class="readout">
+            <span>内容盒与浮动重叠</span>
+            <strong data-readout="avoid-normal">-- px</strong>
+          </div>
+          <p class="verdict">整个蓝色盒子覆盖浮动区域，只有文字被动绕开。</p>
+        </article>
+
+        <div class="transform" aria-label="右侧增加 display flow-root">
+          <span class="transform-plus">+</span>
+          <code>display:<br>flow-root</code>
+          <small>唯一改动</small>
+        </div>
+
+        <article class="lab lab-bfc" data-side="bfc">
+          <div class="lab-head">
+            <span class="mode">BFC 块盒</span>
+            <span class="state">自动避让</span>
+          </div>
+          <div class="stage avoid-stage">
+            <div class="layout-float" data-float></div>
+            <div class="layout-content" data-content>
+              内容盒与左侧浮动元素会怎样排列？
+            </div>
+            <div class="collision" aria-hidden="true">红色斜纹 = 重叠区域</div>
+          </div>
+          <div class="readout">
+            <span>内容盒与浮动间距</span>
+            <strong data-readout="avoid-bfc">-- px</strong>
+          </div>
+          <p class="verdict">BFC 内容盒被挤到浮动元素右侧，自然形成两栏。</p>
+        </article>
+      </div>
+    </section>
+
+    <aside class="summary">
+      <span class="summary-mark">记</span>
+      <div>
+        <strong>BFC 的核心：建立一个独立的块级排版区域。</strong>
+        <p>
+          它让父盒重新参与浮动计算，隔离父子外边距，也禁止普通流盒子覆盖浮动元素。
+          实际项目中优先使用 <code>display: flow-root</code>。
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    function pixelValue(value) {
+      return `${Math.max(0, Math.round(value))} px`;
+    }
+
+    function updateReadouts() {
+      const containNormal = document.querySelector(
+        '[data-demo="contain"] [data-side="normal"] [data-parent]',
+      );
+      const containBfc = document.querySelector(
+        '[data-demo="contain"] [data-side="bfc"] [data-parent]',
+      );
+      const marginNormalParent = document.querySelector(
+        '[data-demo="margin"] [data-side="normal"] [data-parent]',
+      );
+      const marginNormalChild = document.querySelector(
+        '[data-demo="margin"] [data-side="normal"] [data-child]',
+      );
+      const marginBfcParent = document.querySelector(
+        '[data-demo="margin"] [data-side="bfc"] [data-parent]',
+      );
+      const marginBfcChild = document.querySelector(
+        '[data-demo="margin"] [data-side="bfc"] [data-child]',
+      );
+      const avoidNormalFloat = document.querySelector(
+        '[data-demo="avoid"] [data-side="normal"] [data-float]',
+      );
+      const avoidNormalContent = document.querySelector(
+        '[data-demo="avoid"] [data-side="normal"] [data-content]',
+      );
+      const avoidBfcFloat = document.querySelector(
+        '[data-demo="avoid"] [data-side="bfc"] [data-float]',
+      );
+      const avoidBfcContent = document.querySelector(
+        '[data-demo="avoid"] [data-side="bfc"] [data-content]',
+      );
+
+      const setReadout = (name, value) => {
+        const output = document.querySelector(`[data-readout="${name}"]`);
+        if (output) output.textContent = pixelValue(value);
+      };
+
+      if (containNormal && containBfc) {
+        setReadout("contain-normal", containNormal.getBoundingClientRect().height);
+        setReadout("contain-bfc", containBfc.getBoundingClientRect().height);
+      }
+
+      document
+        .querySelectorAll('[data-demo="contain"] .contain-stage')
+        .forEach((stage) => {
+          const parent = stage.querySelector("[data-parent]");
+          const marker = stage.querySelector(".parent-end");
+          if (!parent || !marker) return;
+          const stageTop = stage.getBoundingClientRect().top;
+          const parentBottom = parent.getBoundingClientRect().bottom;
+          marker.style.top = `${Math.max(0, parentBottom - stageTop - 1)}px`;
+        });
+
+      if (marginNormalParent && marginNormalChild && marginBfcParent && marginBfcChild) {
+        const normalTop = marginNormalChild.getBoundingClientRect().top;
+        const bfcTop = marginBfcChild.getBoundingClientRect().top;
+        setReadout(
+          "margin-normal",
+          normalTop - marginNormalParent.getBoundingClientRect().top,
+        );
+        setReadout(
+          "margin-bfc",
+          bfcTop - marginBfcParent.getBoundingClientRect().top,
+        );
+      }
+
+      if (avoidNormalFloat && avoidNormalContent) {
+        const overlap =
+          avoidNormalFloat.getBoundingClientRect().right -
+          avoidNormalContent.getBoundingClientRect().left;
+        setReadout("avoid-normal", overlap);
+      }
+
+      if (avoidBfcFloat && avoidBfcContent) {
+        const clearance =
+          avoidBfcContent.getBoundingClientRect().left -
+          avoidBfcFloat.getBoundingClientRect().right;
+        setReadout("avoid-bfc", clearance);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", updateReadouts);
+    window.addEventListener("load", updateReadouts);
+    window.addEventListener("resize", updateReadouts);
+  </script>
+</body>
+</html>

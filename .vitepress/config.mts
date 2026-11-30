@@ -14,16 +14,60 @@ export default defineConfig({
       { text: "打包构建", link: "/build" },
       { text: "AI相关", link: "/ai" },
       { text: "手写代码与场景方案", link: "/coding-challenges" },
-      { text: "其他", link: "/misc" },
+      { text: "其他", link: "/misc/css画三角形" },
+      { text: "笔记", link: "/notes/nginx配置https" },
     ],
     sidebar: {
+      "/ai/": {
+        items: [
+          {
+            text: "AI",
+            link: "/ai",
+            items: [{ text: "1. 断线重连", link: "/ai/断线重连" }],
+          },
+        ],
+      },
       "/coding-challenges/": {
         items: [
           {
             text: "场景方案",
             link: "/coding-challenges",
             items: [
-              { text: "1. 早高峰秒杀页面渲染", link: "/coding-challenges/早高峰秒杀页面渲染" },
+              {
+                text: "1. 早高峰秒杀页面渲染",
+                link: "/coding-challenges/早高峰秒杀页面渲染",
+              },
+              {
+                text: "2. 低端机型SSR白屏超过2S优化方案",
+                link: "/coding-challenges/低端机型SSR白屏超过2S优化方案",
+              },
+            ],
+          },
+        ],
+      },
+      "/notes/": {
+        items: [
+          {
+            text: "笔记",
+            link: "/notes",
+            items: [
+              { text: "1. nginx配置https", link: "/notes/nginx配置https" },
+            ],
+          },
+        ],
+      },
+      "/misc/": {
+        items: [
+          {
+            text: "其他",
+            link: "/misc",
+            items: [
+              { text: "1. css画三角形", link: "/misc/css画三角形" },
+              { text: "2. 如何实现0.5px边框", link: "/misc/如何实现0_5px边框" },
+              {
+                text: "3. 什么是BFC，它能解决哪些布局问题？",
+                link: "/misc/什么是BFC",
+              },
             ],
           },
         ],
@@ -51,14 +95,14 @@ export default defineConfig({
   rewrites(id) {
     return id.replace(/(\d+)-([^/]+\.md)$/, "$2");
   },
-  markdown: {
-    config: (md) => {
-      const render = md.render;
-      md.render = function (src, env) {
-        return `<div v-pre>${render.call(this, src, env)}</div>`;
-      };
-    },
-    html: false,
-    attrs: false,
-  },
+  // markdown: {
+  //   config: (md) => {
+  //     const render = md.render;
+  //     md.render = function (src, env) {
+  //       return `<div v-pre>${render.call(this, src, env)}</div>`;
+  //     };
+  //   },
+  //   html: false,
+  //   attrs: false,
+  // },
 });
