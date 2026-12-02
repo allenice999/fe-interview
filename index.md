@@ -9,7 +9,7 @@ hero:
   actions:
     - theme: brand
       text: 性能优化
-      link: /performance
+      link: /performance/预加载
     - theme: alt
       text: Vue/React框架
       link: /frameworks
@@ -18,13 +18,13 @@ hero:
       link: /build
     - theme: alt
       text: AI相关
-      link: /ai
+      link: /ai/断线重连
     - theme: alt
       text: 手写代码与场景方案
-      link: /coding-challenges
+      link: /coding-challenges/早高峰秒杀页面渲染
     - theme: alt
       text: 其他
-      link: /misc
+      link: /misc/css画三角形
 
 features:
   - title: 性能优化

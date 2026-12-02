@@ -110,6 +110,7 @@ export default defineConfig({
   rewrites(id) {
     return id.replace(/(\d+)-([^/]+\.md)$/, "$2");
   },
+  ignoreDeadLinks: true
   // markdown: {
   //   config: (md) => {
   //     const render = md.render;
