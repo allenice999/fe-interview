@@ -23,7 +23,13 @@ export default defineConfig({
           {
             text: "AI",
             link: "/ai",
-            items: [{ text: "1. 断线重连", link: "/ai/断线重连" }],
+            items: [
+              { text: "1. 断线重连", link: "/ai/断线重连" },
+              {
+                text: "2. 验收流程重构",
+                link: "/ai/验收流程重构",
+              },
+            ],
           },
         ],
       },
@@ -61,9 +67,7 @@ export default defineConfig({
           {
             text: "性能",
             link: "/performance",
-            items: [
-              { text: "1. 预加载", link: "/performance/预加载" },
-            ],
+            items: [{ text: "1. 预加载", link: "/performance/预加载" }],
           },
         ],
       },
