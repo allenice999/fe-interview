@@ -33,6 +33,10 @@ export default defineConfig({
                 text: "3. Spec-Driven Skills 应该怎么选？",
                 link: "/ai/spec-driven-skills",
               },
+              {
+                text: "4. Spec困境",
+                link: "/ai/spec困境",
+              },
             ],
           },
         ],
