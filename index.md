@@ -18,7 +18,7 @@ hero:
       link: /build
     - theme: alt
       text: AI相关
-      link: /ai/断线重连
+      link: /ai/SSE
     - theme: alt
       text: 手写代码与场景方案
       link: /coding-challenges/早高峰秒杀页面渲染

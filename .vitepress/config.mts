@@ -12,7 +12,7 @@ export default defineConfig({
       { text: "性能优化", link: "/performance/预加载" },
       { text: "Vue/React框架", link: "/frameworks" },
       { text: "打包构建", link: "/build" },
-      { text: "AI相关", link: "/ai/断线重连" },
+      { text: "AI相关", link: "/ai/SSE" },
       { text: "手写代码与场景方案", link: "/coding-challenges/早高峰秒杀页面渲染" },
       { text: "其他", link: "/misc/css画三角形" },
       { text: "笔记", link: "/notes/nginx配置https" },
@@ -24,7 +24,7 @@ export default defineConfig({
             text: "AI",
             link: "/ai",
             items: [
-              { text: "1. 断线重连", link: "/ai/断线重连" },
+              { text: "1. SSE", link: "/ai/SSE" },
               {
                 text: "2. 验收流程重构",
                 link: "/ai/验收流程重构",
