@@ -29,6 +29,10 @@ export default defineConfig({
                 text: "2. 验收流程重构",
                 link: "/ai/验收流程重构",
               },
+              {
+                text: "3. Spec-Driven Skills 应该怎么选？",
+                link: "/ai/spec-driven-skills",
+              },
             ],
           },
         ],
