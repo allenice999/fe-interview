@@ -91,6 +91,14 @@ export default defineConfig({
                 text: "3. 什么是BFC，它能解决哪些布局问题？",
                 link: "/misc/什么是BFC",
               },
+              {
+                text: "4. 微前端",
+                link: "/misc/微前端",
+              },
+              {
+                text: "5. 谈谈JS二进制：File、Blob、FileReader、ArrayBuffer、Base64",
+                link: "/misc/js二进制",
+              },
             ],
           },
         ],
